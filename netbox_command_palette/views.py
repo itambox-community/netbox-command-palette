@@ -1,4 +1,9 @@
-"""Keyboard-driven command palette data endpoint for NetBox."""
+"""Keyboard-driven command palette data endpoint for NetBox.
+
+Dynamically derives navigation entries and quick actions (Add / Import) from
+NetBox's native navigation menu registry (``netbox.navigation.menu.MENUS``) and
+combines them with live results from NetBox's ``search_backend``.
+"""
 
 from urllib.parse import urlencode
 
@@ -7,191 +12,23 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import JsonResponse
 from django.urls import NoReverseMatch, reverse
 from django.views import View
+from netbox.navigation.menu import MENUS
 from netbox.search.backends import search_backend
 
-QUICK_ACTION_SPECS = (
-    {
-        "id": "action-new-device",
-        "title": "New Device",
-        "subtitle": "Create a new device",
-        "icon": "mdi-server-plus",
-        "url_name": "dcim:device_add",
-        "permission": "dcim.add_device",
-        "action": "navigate",
-        "keywords": ("create", "add", "new", "device", "hardware", "switch", "router", "server"),
-    },
-    {
-        "id": "action-new-vm",
-        "title": "New Virtual Machine",
-        "subtitle": "Create a new virtual machine",
-        "icon": "mdi-monitor-multiple",
-        "url_name": "virtualization:virtualmachine_add",
-        "permission": "virtualization.add_virtualmachine",
-        "action": "navigate",
-        "keywords": ("create", "add", "new", "vm", "virtual machine"),
-    },
-    {
-        "id": "action-new-ip",
-        "title": "New IP Address",
-        "subtitle": "Create a new IP address",
-        "icon": "mdi-ip-network-outline",
-        "url_name": "ipam:ipaddress_add",
-        "permission": "ipam.add_ipaddress",
-        "action": "navigate",
-        "keywords": ("create", "add", "new", "ip", "address", "ipam"),
-    },
-    {
-        "id": "action-new-prefix",
-        "title": "New Prefix",
-        "subtitle": "Create a new IP prefix / subnet",
-        "icon": "mdi-sitemap-outline",
-        "url_name": "ipam:prefix_add",
-        "permission": "ipam.add_prefix",
-        "action": "navigate",
-        "keywords": ("create", "add", "new", "prefix", "subnet", "cidr", "ipam"),
-    },
-    {
-        "id": "action-new-site",
-        "title": "New Site",
-        "subtitle": "Create a new site",
-        "icon": "mdi-map-marker-plus-outline",
-        "url_name": "dcim:site_add",
-        "permission": "dcim.add_site",
-        "action": "navigate",
-        "keywords": ("create", "add", "new", "site", "location", "datacenter"),
-    },
-    {
-        "id": "action-new-rack",
-        "title": "New Rack",
-        "subtitle": "Create a new rack",
-        "icon": "mdi-server-network",
-        "url_name": "dcim:rack_add",
-        "permission": "dcim.add_rack",
-        "action": "navigate",
-        "keywords": ("create", "add", "new", "rack", "cabinet"),
-    },
-    {
-        "id": "action-new-cable",
-        "title": "New Cable",
-        "subtitle": "Connect two endpoints with a cable",
-        "icon": "mdi-cable-data",
-        "url_name": "dcim:cable_add",
-        "permission": "dcim.add_cable",
-        "action": "navigate",
-        "keywords": ("create", "add", "new", "cable", "patch", "connect"),
-    },
-    {
-        "id": "action-new-tenant",
-        "title": "New Tenant",
-        "subtitle": "Create a new tenant",
-        "icon": "mdi-domain-plus",
-        "url_name": "tenancy:tenant_add",
-        "permission": "tenancy.add_tenant",
-        "action": "navigate",
-        "keywords": ("create", "add", "new", "tenant", "customer", "org"),
-    },
+DEFAULT_EMPTY_ACTIONS_LIMIT = 8
+DEFAULT_EMPTY_NAV_LIMIT = 10
+MAX_QUERY_ACTIONS = 12
+MAX_QUERY_NAV = 15
+
+CLIENT_ACTIONS = (
     {
         "id": "action-toggle-theme",
         "title": "Toggle Color Mode",
         "subtitle": "Switch between light and dark theme",
         "icon": "mdi-theme-light-dark",
-        "url_name": None,
-        "permission": None,
+        "url": "",
         "action": "toggle-theme",
         "keywords": ("theme", "dark", "light", "mode", "color", "appearance"),
-    },
-)
-
-NAVIGATION_SPECS = (
-    {
-        "id": "nav-home",
-        "title": "Dashboard",
-        "subtitle": "Go to the NetBox home dashboard",
-        "icon": "mdi-view-dashboard-outline",
-        "url_name": "home",
-        "permission": None,
-        "keywords": ("home", "dashboard", "overview"),
-    },
-    {
-        "id": "nav-devices",
-        "title": "Devices",
-        "subtitle": "Browse devices",
-        "icon": "mdi-server",
-        "url_name": "dcim:device_list",
-        "permission": "dcim.view_device",
-        "keywords": ("devices", "device", "hardware", "dcim"),
-    },
-    {
-        "id": "nav-vms",
-        "title": "Virtual Machines",
-        "subtitle": "Browse virtual machines",
-        "icon": "mdi-monitor",
-        "url_name": "virtualization:virtualmachine_list",
-        "permission": "virtualization.view_virtualmachine",
-        "keywords": ("vm", "vms", "virtual machines", "virtualization"),
-    },
-    {
-        "id": "nav-ip-addresses",
-        "title": "IP Addresses",
-        "subtitle": "Browse IP addresses",
-        "icon": "mdi-ip-network",
-        "url_name": "ipam:ipaddress_list",
-        "permission": "ipam.view_ipaddress",
-        "keywords": ("ip", "ips", "addresses", "ipam"),
-    },
-    {
-        "id": "nav-prefixes",
-        "title": "Prefixes",
-        "subtitle": "Browse IP prefixes and subnets",
-        "icon": "mdi-sitemap",
-        "url_name": "ipam:prefix_list",
-        "permission": "ipam.view_prefix",
-        "keywords": ("prefix", "prefixes", "subnets", "cidr", "ipam"),
-    },
-    {
-        "id": "nav-vlans",
-        "title": "VLANs",
-        "subtitle": "Browse VLANs",
-        "icon": "mdi-lan",
-        "url_name": "ipam:vlan_list",
-        "permission": "ipam.view_vlan",
-        "keywords": ("vlan", "vlans", "network", "ipam"),
-    },
-    {
-        "id": "nav-sites",
-        "title": "Sites",
-        "subtitle": "Browse sites",
-        "icon": "mdi-map-marker-outline",
-        "url_name": "dcim:site_list",
-        "permission": "dcim.view_site",
-        "keywords": ("site", "sites", "locations", "datacenter"),
-    },
-    {
-        "id": "nav-racks",
-        "title": "Racks",
-        "subtitle": "Browse racks",
-        "icon": "mdi-server-network",
-        "url_name": "dcim:rack_list",
-        "permission": "dcim.view_rack",
-        "keywords": ("rack", "racks", "cabinets"),
-    },
-    {
-        "id": "nav-tenants",
-        "title": "Tenants",
-        "subtitle": "Browse tenants",
-        "icon": "mdi-domain",
-        "url_name": "tenancy:tenant_list",
-        "permission": "tenancy.view_tenant",
-        "keywords": ("tenant", "tenants", "customers"),
-    },
-    {
-        "id": "nav-changelog",
-        "title": "Change Log",
-        "subtitle": "View object change history",
-        "icon": "mdi-history",
-        "url_name": "core:objectchange_list",
-        "permission": "core.view_objectchange",
-        "keywords": ("changelog", "changes", "history", "audit"),
     },
 )
 
@@ -212,31 +49,121 @@ def _safe_reverse(url_name):
         return ""
 
 
-def _build_spec_items(request, specs, query):
+def _extract_mdi_icon(icon_class, fallback="mdi-chevron-right"):
+    if not icon_class:
+        return fallback
+    for token in str(icon_class).split():
+        if token.startswith("mdi-"):
+            return token
+    return fallback
+
+
+def _has_permissions(user, permissions, staff_only=False):
+    if staff_only and not user.is_staff:
+        return False
+    if not permissions:
+        return True
+    return user.has_perms(permissions)
+
+
+def _build_menu_items(request, query):
+    """Derive Navigation items and Quick Actions from NetBox's MENUS."""
     user = request.user
-    items = []
-    for spec in specs:
-        perm = spec.get("permission")
-        if perm and not user.has_perm(perm):
-            continue
-        title = spec["title"]
-        subtitle = spec["subtitle"]
-        if not _matches(query, title, subtitle, *spec.get("keywords", ())):
-            continue
-        url = _safe_reverse(spec.get("url_name"))
-        if spec.get("url_name") and not url:
-            continue
-        items.append(
+    nav_items = []
+    action_items = []
+
+    nav_limit = MAX_QUERY_NAV if query else DEFAULT_EMPTY_NAV_LIMIT
+    action_limit = MAX_QUERY_ACTIONS if query else DEFAULT_EMPTY_ACTIONS_LIMIT
+
+    # Always include Dashboard at the top of Navigation when matching
+    home_url = _safe_reverse("home")
+    if home_url and _matches(query, "Dashboard", "Home", "Overview"):
+        nav_items.append(
             {
-                "id": spec["id"],
-                "title": title,
-                "subtitle": subtitle,
-                "icon": spec["icon"],
-                "url": url,
-                "action": spec.get("action", "navigate"),
+                "id": "nav-home",
+                "title": "Dashboard",
+                "subtitle": "NetBox Home",
+                "icon": "mdi-view-dashboard-outline",
+                "url": home_url,
+                "action": "navigate",
             }
         )
-    return items
+
+    for menu in MENUS:
+        menu_label = str(getattr(menu, "label", "") or "")
+        menu_icon = _extract_mdi_icon(getattr(menu, "icon_class", ""), fallback="mdi-folder-outline")
+
+        for group in getattr(menu, "groups", ()) or ():
+            group_label = str(getattr(group, "label", "") or "")
+            section_subtitle = f"{menu_label} \u203a {group_label}" if group_label and group_label != menu_label else menu_label
+
+            for item in getattr(group, "items", ()) or ():
+                if getattr(item, "auth_required", False) and not user.is_authenticated:
+                    continue
+                if not _has_permissions(user, getattr(item, "permissions", None), getattr(item, "staff_only", False)):
+                    continue
+
+                link_text = str(getattr(item, "link_text", "") or "")
+                link_name = getattr(item, "link", None)
+
+                # Navigation entry
+                if len(nav_items) < nav_limit and _matches(query, link_text, menu_label, group_label):
+                    url = _safe_reverse(link_name)
+                    if url:
+                        nav_items.append(
+                            {
+                                "id": f"nav-{link_name}",
+                                "title": link_text,
+                                "subtitle": section_subtitle,
+                                "icon": menu_icon,
+                                "url": url,
+                                "action": "navigate",
+                            }
+                        )
+
+                # Quick Action entries from MenuItemButtons (e.g. Add, Import)
+                for button in getattr(item, "buttons", ()) or ():
+                    if len(action_items) >= action_limit:
+                        break
+                    if not _has_permissions(user, getattr(button, "permissions", None), getattr(item, "staff_only", False)):
+                        continue
+                    btn_title = str(getattr(button, "title", "") or "")
+                    action_title = f"{btn_title} {link_text}".strip()
+                    # Only include "Add" buttons when query is empty to keep default list focused
+                    if not query and btn_title.casefold() != "add":
+                        continue
+                    if not _matches(query, action_title, btn_title, link_text, menu_label, group_label, "new", "create"):
+                        continue
+                    btn_link = getattr(button, "link", None)
+                    btn_url = _safe_reverse(btn_link)
+                    if not btn_url:
+                        continue
+                    action_items.append(
+                        {
+                            "id": f"action-{btn_link}",
+                            "title": action_title,
+                            "subtitle": section_subtitle,
+                            "icon": _extract_mdi_icon(getattr(button, "icon_class", ""), fallback="mdi-plus"),
+                            "url": btn_url,
+                            "action": "navigate",
+                        }
+                    )
+
+    # Append client-side actions (e.g. Toggle Color Mode)
+    for spec in CLIENT_ACTIONS:
+        if _matches(query, spec["title"], spec["subtitle"], *spec["keywords"]):
+            action_items.append(
+                {
+                    "id": spec["id"],
+                    "title": spec["title"],
+                    "subtitle": spec["subtitle"],
+                    "icon": spec["icon"],
+                    "url": spec["url"],
+                    "action": spec["action"],
+                }
+            )
+
+    return action_items, nav_items
 
 
 def _build_search_items(request, query):
@@ -306,11 +233,10 @@ class CommandPaletteView(LoginRequiredMixin, View):
         if search_items:
             groups.append({"id": "search", "label": "Search Results", "items": search_items})
 
-        actions = _build_spec_items(request, QUICK_ACTION_SPECS, query)
+        actions, navigation = _build_menu_items(request, query)
         if actions:
             groups.append({"id": "actions", "label": "Quick Actions", "items": actions})
 
-        navigation = _build_spec_items(request, NAVIGATION_SPECS, query)
         if navigation:
             groups.append({"id": "navigation", "label": "Navigation", "items": navigation})
 
