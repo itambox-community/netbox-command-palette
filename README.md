@@ -1,6 +1,6 @@
 # netbox-command-palette
 
-A fast, keyboard-driven **`Ctrl+K` / `Cmd+K`** command palette for [NetBox](https://github.com/netbox-community/netbox) (v4.1+).
+A fast, keyboard-driven **`Ctrl+K` / `Cmd+K`** command palette for [NetBox](https://github.com/netbox-community/netbox) (v4.1+, tested through 4.7).
 
 ![NetBox Command Palette Demo](docs/screenshots/hero-command-palette.webp)
 
@@ -36,6 +36,22 @@ Then run `collectstatic` and restart NetBox:
 ```bash
 python manage.py collectstatic --no-input
 ```
+
+## Compatibility
+
+Qualified on 2026-12-23 against the latest patch release of each current NetBox 4.x minor line using the official Docker image (PostgreSQL 16, Valkey 8):
+
+| NetBox minor | Tested tag | Boot & collectstatic | Navbar & assets | Query API (MENUS + search) | UI / Ctrl+K |
+| --- | --- | --- | --- | --- | --- |
+| 4.1 | `v4.1.11` | Pass | Pass | Pass | Pass |
+| 4.2 | `v4.2.9` | Pass | Pass | Pass | Pass |
+| 4.3 | `v4.3.7` | Pass | Pass | Pass | Pass |
+| 4.4 | `v4.4.10` | Pass | Pass | Pass | Pass |
+| 4.5 | `v4.5.10` | Pass | Pass | Pass | Pass |
+| 4.6 | `v4.6.10` | Pass | Pass | Pass | Pass |
+| 4.7 | `v4.7.8` | Pass | Pass | Pass | Pass |
+
+NetBox 4.0 and earlier are not supported (`min_version = 4.1.0`). Newer 4.x minors remain supported on a best-effort basis until they are added to this matrix.
 
 ## Usage
 
