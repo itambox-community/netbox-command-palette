@@ -383,30 +383,37 @@
     );
 
     function enhanceGlobalSearch() {
-        var searchForm = document.querySelector('form[action="/search/"]');
-        if (!searchForm) {
-            return;
-        }
-        var searchInput = searchForm.querySelector('input[name="q"]');
-        var inputGroup = searchInput ? searchInput.closest(".input-group") : null;
-        if (!searchInput || !inputGroup || inputGroup.classList.contains("nb-cp-search-attached")) {
-            return;
-        }
-        inputGroup.classList.add("nb-cp-search-attached");
-
+        var searchForms = document.querySelectorAll('form[action="/search/"]');
         var isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || "");
-        var kbd = document.createElement("kbd");
-        kbd.className = "nb-cp-kbd nb-cp-search-kbd";
-        kbd.textContent = isMac ? "\u2318K" : "Ctrl K";
-        inputGroup.appendChild(kbd);
+        var shortcutText = isMac ? "\u2318K" : "Ctrl K";
 
-        searchInput.addEventListener("mousedown", function (event) {
-            event.preventDefault();
-            openPalette();
-        });
-        searchInput.addEventListener("focus", function () {
-            searchInput.blur();
-            openPalette();
+        searchForms.forEach(function (searchForm) {
+            var searchInput = searchForm.querySelector('input[name="q"]');
+            if (!searchInput) {
+                return;
+            }
+            var container =
+                searchInput.closest(".input-icon") ||
+                searchInput.closest(".input-group") ||
+                searchInput.parentElement;
+            if (!container || container.classList.contains("nb-cp-search-attached")) {
+                return;
+            }
+            container.classList.add("nb-cp-search-attached");
+
+            var kbd = document.createElement("kbd");
+            kbd.className = "nb-cp-kbd nb-cp-search-kbd";
+            kbd.textContent = shortcutText;
+            container.appendChild(kbd);
+
+            searchInput.addEventListener("mousedown", function (event) {
+                event.preventDefault();
+                openPalette();
+            });
+            searchInput.addEventListener("focus", function () {
+                searchInput.blur();
+                openPalette();
+            });
         });
     }
 
