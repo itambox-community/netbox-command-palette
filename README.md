@@ -60,3 +60,11 @@ Press **`Ctrl+K`** (Linux/Windows) or **`Cmd+K`** (macOS) anywhere in NetBox, or
 ## Origin
 
 Extracted from [ITAMBox](https://github.com/itambox-community) — open-source IT Asset Management built with the same NetBox-inspired philosophy.
+
+## License
+
+Licensed under the Apache License 2.0. See [LICENSE](LICENSE).
+
+## Security
+
+Please report vulnerabilities privately via [GitHub Security Advisories](https://github.com/itambox-community/netbox-command-palette/security/advisories/new). See [SECURITY.md](SECURITY.md).
