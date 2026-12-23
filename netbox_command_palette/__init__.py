@@ -7,7 +7,7 @@ class CommandPaletteConfig(PluginConfig):
     name = "netbox_command_palette"
     verbose_name = "NetBox Command Palette"
     description = "Keyboard-driven Ctrl/Cmd+K command palette and global search for NetBox."
-    version = "0.1.1"
+    version = "0.1.2"
     author = "ITAMBox Community"
     base_url = "command-palette"
     min_version = "4.1.0"

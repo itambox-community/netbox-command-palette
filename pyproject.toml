@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "netbox-command-palette"
-version = "0.1.1"
+version = "0.1.2"
 description = "Keyboard-driven Ctrl/Cmd+K command palette and global search for NetBox."
 readme = "README.md"
 license = { text = "Apache-2.0" }
