@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "netbox-command-palette"
+version = "0.1.0"
+description = "Keyboard-driven Ctrl/Cmd+K command palette and global search for NetBox."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+authors = [
+    { name = "ITAMBox Community", email = "community@itambox.io" },
+]
+keywords = ["netbox", "netbox-plugin", "command-palette", "search", "keyboard"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Framework :: Django",
+    "Intended Audience :: System Administrators",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/itambox-community/netbox-command-palette"
+Repository = "https://github.com/itambox-community/netbox-command-palette"
+Issues = "https://github.com/itambox-community/netbox-command-palette/issues"
+
+[tool.setuptools.packages.find]
+include = ["netbox_command_palette*"]
+
+[tool.setuptools.package-data]
+netbox_command_palette = [
+    "static/netbox_command_palette/*",
+    "templates/netbox_command_palette/*",
+]
