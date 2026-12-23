@@ -403,17 +403,20 @@
 
             var kbd = document.createElement("kbd");
             kbd.className = "nb-cp-kbd nb-cp-search-kbd";
+            kbd.setAttribute("role", "button");
+            kbd.setAttribute("tabindex", "-1");
+            kbd.setAttribute("title", "Open Command Palette (" + shortcutText + ")");
+            kbd.setAttribute("aria-label", "Open Command Palette");
             kbd.textContent = shortcutText;
-            container.appendChild(kbd);
-
-            searchInput.addEventListener("mousedown", function (event) {
+            kbd.addEventListener("mousedown", function (event) {
                 event.preventDefault();
+            });
+            kbd.addEventListener("click", function (event) {
+                event.preventDefault();
+                event.stopPropagation();
                 openPalette();
             });
-            searchInput.addEventListener("focus", function () {
-                searchInput.blur();
-                openPalette();
-            });
+            container.appendChild(kbd);
         });
     }
 

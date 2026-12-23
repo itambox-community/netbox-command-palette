@@ -15,14 +15,13 @@
 
 .nb-cp-kbd {
     font-size: 0.6875rem;
-    padding: 0.08rem 0.38rem;
+    padding: 0.1rem 0.4rem;
     border-radius: 0.25rem;
     border: 1px solid var(--tblr-border-color, #dadcde);
     background-color: var(--tblr-bg-surface, transparent);
     color: var(--tblr-secondary-color, #667382);
     box-shadow: none;
-    line-height: 1.2;
-    pointer-events: none;
+    line-height: 1.25;
 }
 
 .nb-cp-search-attached {
@@ -30,16 +29,28 @@
 }
 
 .nb-cp-search-attached input[name="q"] {
-    padding-right: 4rem;
-    cursor: pointer;
+    padding-right: 4.25rem;
 }
 
 .nb-cp-search-kbd {
     position: absolute;
-    right: 0.65rem;
+    right: 0.55rem;
     top: 50%;
     transform: translateY(-50%);
     z-index: 5;
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+
+.nb-cp-search-kbd:hover {
+    color: var(--tblr-primary, #00857d);
+    border-color: var(--tblr-primary, #00857d);
+    background-color: rgba(var(--tblr-primary-rgb, 0, 133, 125), 0.12);
+}
+
+.nb-cp-search-kbd:active {
+    transform: translateY(-50%) scale(0.96);
 }
 
 .nb-cp-overlay {
