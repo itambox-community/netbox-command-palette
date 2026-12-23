@@ -382,6 +382,40 @@
         true
     );
 
+    function enhanceGlobalSearch() {
+        var searchForm = document.querySelector('form[action="/search/"]');
+        if (!searchForm) {
+            return;
+        }
+        var searchInput = searchForm.querySelector('input[name="q"]');
+        var inputGroup = searchInput ? searchInput.closest(".input-group") : null;
+        if (!searchInput || !inputGroup || inputGroup.classList.contains("nb-cp-search-attached")) {
+            return;
+        }
+        inputGroup.classList.add("nb-cp-search-attached");
+
+        var isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || "");
+        var kbd = document.createElement("kbd");
+        kbd.className = "nb-cp-kbd nb-cp-search-kbd";
+        kbd.textContent = isMac ? "\u2318K" : "Ctrl K";
+        inputGroup.appendChild(kbd);
+
+        searchInput.addEventListener("mousedown", function (event) {
+            event.preventDefault();
+            openPalette();
+        });
+        searchInput.addEventListener("focus", function () {
+            searchInput.blur();
+            openPalette();
+        });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", enhanceGlobalSearch);
+    } else {
+        enhanceGlobalSearch();
+    }
+
     document.addEventListener("click", function (event) {
         var target = event.target instanceof Element ? event.target : null;
         var trigger = target ? target.closest("[data-nb-command-palette-trigger]") : null;

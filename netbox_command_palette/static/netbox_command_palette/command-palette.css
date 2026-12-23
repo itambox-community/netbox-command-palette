@@ -15,12 +15,31 @@
 
 .nb-cp-kbd {
     font-size: 0.6875rem;
-    padding: 0.05rem 0.35rem;
+    padding: 0.08rem 0.38rem;
     border-radius: 0.25rem;
     border: 1px solid var(--tblr-border-color, #dadcde);
     background-color: var(--tblr-bg-surface, transparent);
-    color: inherit;
+    color: var(--tblr-secondary-color, #667382);
     box-shadow: none;
+    line-height: 1.2;
+    pointer-events: none;
+}
+
+.nb-cp-search-attached {
+    position: relative;
+}
+
+.nb-cp-search-attached input[name="q"] {
+    padding-right: 4rem;
+    cursor: pointer;
+}
+
+.nb-cp-search-kbd {
+    position: absolute;
+    right: 0.65rem;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 5;
 }
 
 .nb-cp-overlay {

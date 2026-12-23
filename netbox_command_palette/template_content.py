@@ -24,15 +24,7 @@ class CommandPaletteExtension(PluginTemplateExtension):
         return format_html(
             '<link rel="stylesheet" href="{}">'
             '<script defer src="{}" id="nb-command-palette-script" '
-            'data-palette-url="{}" data-show-credit="{}"></script>'
-            '<div class="nav-item d-none d-md-flex me-2">'
-            '<button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2 nb-cp-trigger" '
-            'data-nb-command-palette-trigger aria-label="Open Command Palette">'
-            '<i class="mdi mdi-magnify" aria-hidden="true"></i>'
-            '<span>Command Palette</span>'
-            '<kbd class="nb-cp-kbd">Ctrl K</kbd>'
-            "</button>"
-            "</div>",
+            'data-palette-url="{}" data-show-credit="{}"></script>',
             css_url,
             js_url,
             query_url,
