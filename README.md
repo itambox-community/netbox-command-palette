@@ -2,9 +2,7 @@
 
 A fast, keyboard-driven **`Ctrl+K` / `Cmd+K`** command palette for [NetBox](https://github.com/netbox-community/netbox) (v4.1+).
 
-![NetBox Command Palette — Quick Actions](docs/screenshots/command-palette-actions.jpg)
-
-![NetBox Command Palette — Live Search](docs/screenshots/command-palette-search.jpg)
+![NetBox Command Palette Demo](docs/screenshots/hero-command-palette.webp)
 
 - **Instant global search** powered by NetBox's native search backend (respects object permissions, custom fields, and other plugins)
 - **Quick actions** (New Device, New VM, New IP Address, New Prefix, New Site, New Rack, New Tenant, New Cable, Toggle Theme) — automatically filtered by user permissions
