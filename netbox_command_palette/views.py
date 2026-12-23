@@ -1,8 +1,9 @@
 """Keyboard-driven command palette data endpoint for NetBox.
 
 Dynamically derives navigation entries and quick actions (Add / Import) from
-NetBox's native navigation menu registry (``netbox.navigation.menu.MENUS``) and
-combines them with live results from NetBox's ``search_backend``.
+NetBox's native navigation menu registry (``MENUS`` on NetBox <= 4.4,
+``get_menus()`` on NetBox >= 4.5) and combines them with live results from
+NetBox's ``search_backend``.
 """
 
 from urllib.parse import urlencode
@@ -12,7 +13,10 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import JsonResponse
 from django.urls import NoReverseMatch, reverse
 from django.views import View
-from netbox.navigation.menu import MENUS
+try:
+    from netbox.navigation.menu import MENUS as _STATIC_MENUS
+except ImportError:  # NetBox >= 4.5
+    _STATIC_MENUS = None
 from netbox.search.backends import search_backend
 
 DEFAULT_EMPTY_ACTIONS_LIMIT = 8
@@ -31,6 +35,13 @@ CLIENT_ACTIONS = (
         "keywords": ("theme", "dark", "light", "mode", "color", "appearance"),
     },
 )
+
+
+def _get_menus():
+    if _STATIC_MENUS is not None:
+        return _STATIC_MENUS
+    from netbox.navigation.menu import get_menus
+    return get_menus()
 
 
 def _matches(query, *values):
@@ -59,7 +70,7 @@ def _extract_mdi_icon(icon_class, fallback="mdi-chevron-right"):
 
 
 def _has_permissions(user, permissions, staff_only=False):
-    if staff_only and not user.is_staff:
+    if staff_only and not (getattr(user, "is_staff", False) or getattr(user, "is_superuser", False)):
         return False
     if not permissions:
         return True
@@ -67,7 +78,7 @@ def _has_permissions(user, permissions, staff_only=False):
 
 
 def _build_menu_items(request, query):
-    """Derive Navigation items and Quick Actions from NetBox's MENUS."""
+    """Derive Navigation items and Quick Actions from NetBox's navigation menus."""
     user = request.user
     nav_items = []
     action_items = []
@@ -89,7 +100,7 @@ def _build_menu_items(request, query):
             }
         )
 
-    for menu in MENUS:
+    for menu in _get_menus():
         menu_label = str(getattr(menu, "label", "") or "")
         menu_icon = _extract_mdi_icon(getattr(menu, "icon_class", ""), fallback="mdi-folder-outline")
 
