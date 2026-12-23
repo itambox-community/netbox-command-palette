@@ -10,7 +10,7 @@ from netbox.plugins import PluginTemplateExtension
 class CommandPaletteExtension(PluginTemplateExtension):
     models = None
 
-    def head(self):
+    def navbar(self):
         request = self.context.get("request")
         if not request or not getattr(request, "user", None) or not request.user.is_authenticated:
             return ""
@@ -24,19 +24,7 @@ class CommandPaletteExtension(PluginTemplateExtension):
         return format_html(
             '<link rel="stylesheet" href="{}">'
             '<script defer src="{}" id="nb-command-palette-script" '
-            'data-palette-url="{}" data-show-credit="{}"></script>',
-            css_url,
-            js_url,
-            query_url,
-            show_credit,
-        )
-
-    def navbar(self):
-        request = self.context.get("request")
-        if not request or not getattr(request, "user", None) or not request.user.is_authenticated:
-            return ""
-
-        return (
+            'data-palette-url="{}" data-show-credit="{}"></script>'
             '<div class="nav-item d-none d-md-flex me-2">'
             '<button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2 nb-cp-trigger" '
             'data-nb-command-palette-trigger aria-label="Open Command Palette">'
@@ -44,7 +32,11 @@ class CommandPaletteExtension(PluginTemplateExtension):
             '<span>Command Palette</span>'
             '<kbd class="nb-cp-kbd">Ctrl K</kbd>'
             "</button>"
-            "</div>"
+            "</div>",
+            css_url,
+            js_url,
+            query_url,
+            show_credit,
         )
 
 
