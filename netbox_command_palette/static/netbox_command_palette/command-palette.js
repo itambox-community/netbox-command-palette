@@ -367,13 +367,20 @@
         }
     }
 
-    document.addEventListener("keydown", function (event) {
-        if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== "k") {
-            return;
-        }
-        event.preventDefault();
-        togglePalette();
-    });
+    window.addEventListener(
+        "keydown",
+        function (event) {
+            var isK = event.key && event.key.toLowerCase() === "k";
+            var isKeyK = event.code === "KeyK";
+            if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || (!isK && !isKeyK)) {
+                return;
+            }
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            togglePalette();
+        },
+        true
+    );
 
     document.addEventListener("click", function (event) {
         var target = event.target instanceof Element ? event.target : null;
