@@ -57,6 +57,10 @@ NetBox 4.0 and earlier are not supported (`min_version = 4.1.0`). Newer 4.x mino
 
 Press **`Ctrl+K`** (Linux/Windows) or **`Cmd+K`** (macOS) anywhere in NetBox, or click the search shortcut button in the top navigation bar.
 
+## Changelog and releases
+
+See [CHANGELOG.md](CHANGELOG.md) for the release history and [RELEASING.md](RELEASING.md) for the release, changelog, and release-notes process.
+
 ## Origin
 
 Extracted from [ITAMBox](https://github.com/itambox-community) — open-source IT Asset Management built with the same NetBox-inspired philosophy.
