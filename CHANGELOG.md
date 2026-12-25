@@ -9,10 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Release process documentation in `RELEASING.md`, covering changelog maintenance, release-note preparation, and release policy.
-- Reusable release notes template and a prepared draft for the next release under `docs/release-notes/`.
-- Retroactive changelog entries for releases `0.1.0`, `0.1.1`, and `0.1.2`.
-- Pull request template that reminds contributors to update the changelog.
+- Release process documentation in `RELEASING.md`, covering changelog maintenance, release-note preparation, and release policy (#4).
+- Reusable release notes template and a prepared draft for the next release under `docs/release-notes/` (#4).
+- Retroactive changelog entries for releases `0.1.0`, `0.1.1`, and `0.1.2` (#4).
+- Pull request template that reminds contributors to update the changelog (#4).
 
 ## [0.1.2] - 2026-12-23
 
