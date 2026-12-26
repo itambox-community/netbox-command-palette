@@ -92,10 +92,44 @@ derived from the matching `CHANGELOG.md` section, which is the source of truth.
 2. Create the GitHub Release with the tag `vX.Y.Z`, the title `vX.Y.Z`, and the
    finalized notes as the body. Keep the comparison link to the previous tag:
    `https://github.com/itambox-community/netbox-command-palette/compare/vPREVIOUS...vX.Y.Z`.
-3. Verify the published release page shows the expected tag, notes, and assets
+3. Publish the package to PyPI. The **Publish to PyPI** workflow
+   (`.github/workflows/publish.yml`) runs when the GitHub Release is published
+   or a `v*` tag is pushed. It verifies that the tag matches the package
+   version, builds the sdist and wheel, checks the distribution metadata, and
+   uploads both files to PyPI through Trusted Publishing (OIDC) in the `pypi`
+   GitHub environment. If the version is already present on PyPI, the workflow
+   finishes without uploading again. Re-run the failed workflow run from the
+   Actions tab after the cause is fixed.
+4. Verify the PyPI publication: in a fresh environment,
+   `pip install netbox-command-palette==X.Y.Z` succeeds and installs the
+   released version, and `https://pypi.org/pypi/netbox-command-palette/json`
+   reports version `X.Y.Z` (the version also responds at
+   `https://pypi.org/pypi/netbox-command-palette/X.Y.Z/json`).
+5. Verify the published release page shows the expected tag, notes, and assets
    (if any).
-4. Update the project website and announce the release through the project
+6. Update the project website and announce the release through the project
    channels after publication.
+
+### PyPI Trusted Publishing
+
+The publish workflow uses PyPI Trusted Publishing with GitHub OIDC. No PyPI API
+token is stored in the repository or in GitHub secrets.
+
+One-time setup before the first publish (maintainer with access to the PyPI
+project and the GitHub repository):
+
+- Create the `netbox-command-palette` project on PyPI, or add a pending Trusted
+  Publisher for a project that does not exist yet.
+- Register a Trusted Publisher with owner `itambox-community`, repository
+  `netbox-command-palette`, workflow filename `publish.yml`, and environment
+  name `pypi`.
+- The publish job runs in the `pypi` GitHub environment. Add protection rules
+  such as required reviewers there when uploads should require approval.
+
+The workflow pins `pypa/gh-action-pypi-publish` to a specific commit and
+requests only the permissions it needs: `contents: read` for the build job and
+`id-token: write` for the publish job. The `pypi` environment is the only place
+where the short-lived OIDC token is issued.
 
 ## Release policy
 
@@ -111,6 +145,8 @@ derived from the matching `CHANGELOG.md` section, which is the source of truth.
   under **Security** and no details published before disclosure.
 - Security fixes are provided for the latest released version.
 - Pull requests merge only when all required checks are green.
+- PyPI releases are uploaded through Trusted Publishing (OIDC) in the `pypi`
+  environment. Never add a PyPI API token to the repository or GitHub secrets.
 - Never commit secrets to the repository, release notes, or logs.
 
 ## Release checklist
@@ -127,6 +163,13 @@ derived from the matching `CHANGELOG.md` section, which is the source of truth.
 - [ ] Release preparation pull request opened and merged with green checks.
 - [ ] Tag `vX.Y.Z` created on the release commit and pushed.
 - [ ] GitHub Release published as `vX.Y.Z` with the finalized release notes.
+- [ ] PyPI publish executed: the `publish.yml` workflow ran for `vX.Y.Z` and
+      uploaded the sdist and wheel (or skipped because the version was already
+      on PyPI).
+- [ ] PyPI publication verified: `pip install netbox-command-palette==X.Y.Z`
+      succeeds in a fresh environment, and
+      `https://pypi.org/pypi/netbox-command-palette/json` reports version
+      `X.Y.Z`.
 - [ ] Compatibility matrix re-checked when NetBox support or packaging changed.
 - [ ] Project website updated and release announced after publication.
 

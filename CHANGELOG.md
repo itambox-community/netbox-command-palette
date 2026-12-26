@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- PyPI publish workflow (`.github/workflows/publish.yml`) that builds the sdist and wheel and uploads them to PyPI through Trusted Publishing (OIDC) in the `pypi` GitHub environment when a GitHub Release is published or a `v*` tag is pushed, without storing a PyPI API token (#8).
+
+### Changed
+
+- `RELEASING.md` documents PyPI Trusted Publishing setup, adds the publish step, and extends the release checklist with running the publish workflow and verifying the released version on PyPI (#8).
+
 ## [0.1.3] - 2026-12-26
 
 ### Added
