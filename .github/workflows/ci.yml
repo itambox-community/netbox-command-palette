@@ -1,0 +1,146 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install development dependencies
+        run: python -m pip install -e ".[dev]"
+
+      - name: Check formatting
+        run: ruff format --check .
+
+      - name: Lint Python
+        run: ruff check .
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install build tooling
+        run: python -m pip install build
+
+      - name: Build sdist and wheel
+        run: python -m build --sdist --wheel --outdir dist
+
+      - name: Verify distributions
+        run: |
+          python - <<'PY'
+          import ast
+          import email
+          import tarfile
+          import tomllib
+          import zipfile
+          from pathlib import Path
+
+          root = Path(".")
+          version = tomllib.loads((root / "pyproject.toml").read_text())["project"]["version"]
+          module = ast.parse((root / "netbox_command_palette/__init__.py").read_text())
+          declared = next(
+              node.value.value
+              for node in module.body
+              if isinstance(node, ast.ClassDef) and node.name == "CommandPaletteConfig"
+              for node in node.body
+              if isinstance(node, ast.Assign)
+              and any(isinstance(target, ast.Name) and target.id == "version" for target in node.targets)
+          )
+          assert declared == version, (declared, version)
+
+          wheels = sorted(Path("dist").glob("netbox_command_palette-*.whl"))
+          sdists = sorted(Path("dist").glob("netbox_command_palette-*.tar.gz"))
+          assert len(wheels) == 1, wheels
+          assert len(sdists) == 1, sdists
+          assert wheels[0].name == f"netbox_command_palette-{version}-py3-none-any.whl"
+          assert sdists[0].name == f"netbox_command_palette-{version}.tar.gz"
+
+          required = {
+              "netbox_command_palette/__init__.py",
+              "netbox_command_palette/urls.py",
+              "netbox_command_palette/views.py",
+              "netbox_command_palette/template_content.py",
+              "netbox_command_palette/static/netbox_command_palette/command-palette.css",
+              "netbox_command_palette/static/netbox_command_palette/command-palette.js",
+          }
+          with zipfile.ZipFile(wheels[0]) as wheel:
+              names = set(wheel.namelist())
+              missing = sorted(required - names)
+              assert not missing, f"missing from wheel: {missing}"
+              metadata = email.message_from_bytes(
+                  wheel.read(f"netbox_command_palette-{version}.dist-info/METADATA")
+              )
+              assert metadata["Name"] == "netbox-command-palette", metadata["Name"]
+              assert metadata["Version"] == version, metadata["Version"]
+
+          prefix = f"netbox_command_palette-{version}/"
+          with tarfile.open(sdists[0]) as sdist:
+              sdist_names = set(sdist.getnames())
+          for relative in sorted(required | {"pyproject.toml", "README.md", "LICENSE"}):
+              assert prefix + relative in sdist_names, f"missing from sdist: {relative}"
+
+          print(f"Verified sdist and wheel for netbox-command-palette {version}")
+          PY
+
+      - name: Upload distributions
+        uses: actions/upload-artifact@v7
+        with:
+          name: netbox-command-palette-dist
+          path: dist/
+          if-no-files-found: error
+
+  test:
+    name: test (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ["unit", "4.1", "4.2", "4.3", "4.4", "4.5", "4.6", "4.7"]
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install development dependencies
+        run: python -m pip install -e ".[dev]"
+
+      - name: Run unit tests
+        if: matrix.target == 'unit'
+        run: pytest -m "not boot"
+
+      - name: Run NetBox boot tests
+        if: matrix.target != 'unit'
+        env:
+          NETBOX_BOOT_VERSION: ${{ matrix.target }}
+        run: pytest -m boot

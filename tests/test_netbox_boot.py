@@ -285,11 +285,13 @@ def docker_env(tmp_path_factory):
             timeout=PULL_TIMEOUT,
         )
         _wait_for(
-            lambda: _run(
-                ["docker", "exec", postgres, "pg_isready", "-U", "netbox", "-d", "postgres"],
-                check=False,
-            ).returncode
-            == 0,
+            lambda: (
+                _run(
+                    ["docker", "exec", postgres, "pg_isready", "-U", "netbox", "-d", "postgres"],
+                    check=False,
+                ).returncode
+                == 0
+            ),
             description="PostgreSQL",
         )
         _run(
@@ -311,11 +313,13 @@ def docker_env(tmp_path_factory):
             timeout=PULL_TIMEOUT,
         )
         _wait_for(
-            lambda: "PONG"
-            in _run(
-                ["docker", "exec", valkey, "valkey-cli", "ping"],
-                check=False,
-            ).stdout,
+            lambda: (
+                "PONG"
+                in _run(
+                    ["docker", "exec", valkey, "valkey-cli", "ping"],
+                    check=False,
+                ).stdout
+            ),
             description="Valkey",
         )
         yield DockerEnvironment(
@@ -494,10 +498,7 @@ def _assert_boot_report(report: dict, tag: str) -> None:
     assert report["errors"] == [], "\n".join(report["errors"])
     assert report["release"] == tag.lstrip("v")
     assert "netbox_command_palette" in report["plugins"]
-    assert (
-        "netbox_command_palette.template_content.CommandPaletteExtension"
-        in report["extensions"]
-    )
+    assert "netbox_command_palette.template_content.CommandPaletteExtension" in report["extensions"]
     assert report["query_url"] == "/plugins/command-palette/query/"
     assert report["static_files"] == {
         "command-palette.css": True,
@@ -521,9 +522,7 @@ def _assert_boot_report(report: dict, tag: str) -> None:
     assert power["query"] == "power"
     assert power["groups"]["actions"]["count"] > 0
     assert power["groups"]["navigation"]["count"] > 0
-    assert any(
-        "power" in title.casefold() for title in power["groups"]["navigation"]["titles"]
-    )
+    assert any("power" in title.casefold() for title in power["groups"]["navigation"]["titles"])
 
     device = report["device"]
     assert device["status"] == 200

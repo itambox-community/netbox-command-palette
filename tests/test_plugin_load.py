@@ -126,9 +126,7 @@ def _write_stub_tree(root: Path, menu_api: str) -> None:
     menu_source = STATIC_MENU_STUB if menu_api == "static" else DYNAMIC_MENU_STUB
     (root / "netbox" / "navigation" / "menu.py").write_text(menu_source, encoding="utf-8")
     (root / "netbox" / "search" / "__init__.py").write_text("", encoding="utf-8")
-    (root / "netbox" / "search" / "backends.py").write_text(
-        SEARCH_BACKEND_STUB, encoding="utf-8"
-    )
+    (root / "netbox" / "search" / "backends.py").write_text(SEARCH_BACKEND_STUB, encoding="utf-8")
 
 
 def _expected_menu_api(minor: str) -> str:

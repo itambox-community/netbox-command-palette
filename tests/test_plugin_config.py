@@ -6,7 +6,6 @@ import re
 from pathlib import Path
 
 from netbox_command_palette import CommandPaletteConfig, config
-
 from tests.netbox_matrix import SUPPORTED_NETBOX_MINORS
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]

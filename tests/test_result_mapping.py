@@ -203,8 +203,7 @@ class TestSearchMapping:
     def test_default_limits_apply_without_plugin_config(self, search_backend):
         model = make_search_model(model_name="device", verbose_name="device")
         search_backend.results = [
-            FakeSearchResult(object=make_search_object(model, pk=i))
-            for i in range(1, 8)
+            FakeSearchResult(object=make_search_object(model, pk=i)) for i in range(1, 8)
         ]
 
         items = views._build_search_items(_request(), "dev")
@@ -299,7 +298,9 @@ class TestSearchMapping:
         assert [item["id"] for item in items] == ["search-dcim.device-1"]
 
     def test_subtitle_uses_titled_verbose_name(self, search_backend):
-        model = make_search_model(app_label="ipam", model_name="ipaddress", verbose_name="ip address")
+        model = make_search_model(
+            app_label="ipam", model_name="ipaddress", verbose_name="ip address"
+        )
         search_backend.results = [
             FakeSearchResult(object=make_search_object(model, pk=1, label="10.0.0.1"))
         ]
@@ -465,9 +466,7 @@ class TestMenuMapping:
         assert ["dcim.add_device"] in user.permission_checks
         assert ["dcim.add_site"] in user.permission_checks
 
-    def test_staff_only_items_accept_superuser_without_is_staff(
-        self, monkeypatch, plugin_settings
-    ):
+    def test_staff_only_items_accept_superuser_without_is_staff(self, monkeypatch, plugin_settings):
         menu = Menu(
             label="Admin",
             groups=[
@@ -696,7 +695,11 @@ class TestMenuMapping:
             label = "Nothing"
             items = None
 
-        monkeypatch.setattr(views, "_get_menus", lambda: [EmptyMenu(), Menu(label="X", groups=[GroupWithoutItems()])])
+        monkeypatch.setattr(
+            views,
+            "_get_menus",
+            lambda: [EmptyMenu(), Menu(label="X", groups=[GroupWithoutItems()])],
+        )
 
         actions, navigation = views._build_menu_items(_request(query=""), "")
 
@@ -719,7 +722,9 @@ class TestMenuMapping:
                             link_text="Working",
                             buttons=[
                                 MenuButton(link=None, title="Add", icon_class="mdi mdi-plus"),
-                                MenuButton(link="missing:route", title="Add", icon_class="mdi mdi-plus"),
+                                MenuButton(
+                                    link="missing:route", title="Add", icon_class="mdi mdi-plus"
+                                ),
                                 MenuButton(link="search", title="Add", icon_class="mdi mdi-plus"),
                             ],
                         ),

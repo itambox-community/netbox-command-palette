@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- CI workflow running lint, build, and test stages on pull requests and pushes to `main`, with the lint, build, and test checks required before merging into `main` (#6).
 - Pytest test suite with unit coverage for query processing, result mapping, and navbar template injection, plus plugin boot tests against the NetBox 4.1–4.7 compatibility matrix.
 - Release process documentation in `RELEASING.md`, covering changelog maintenance, release-note preparation, and release policy (#4).
 - Reusable release notes template and a prepared draft for the next release under `docs/release-notes/` (#4).
