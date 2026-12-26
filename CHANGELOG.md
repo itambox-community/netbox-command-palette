@@ -7,10 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-26
+
 ### Added
 
 - CI workflow running lint, build, and test stages on pull requests and pushes to `main`, with the lint, build, and test checks required before merging into `main` (#6).
-- Pytest test suite with unit coverage for query processing, result mapping, and navbar template injection, plus plugin boot tests against the NetBox 4.1–4.7 compatibility matrix.
+- Pytest test suite with unit coverage for query processing, result mapping, and navbar template injection, plus plugin boot tests against the NetBox 4.1–4.7 compatibility matrix (#5).
 - Release process documentation in `RELEASING.md`, covering changelog maintenance, release-note preparation, and release policy (#4).
 - Reusable release notes template and a prepared draft for the next release under `docs/release-notes/` (#4).
 - Retroactive changelog entries for releases `0.1.0`, `0.1.1`, and `0.1.2` (#4).
@@ -54,7 +56,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Plugin settings `max_search_results`, `max_search_items_per_model`, and `show_footer_credit`.
 - README installation, configuration, and usage documentation with screenshots.
 
-[Unreleased]: https://github.com/itambox-community/netbox-command-palette/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/itambox-community/netbox-command-palette/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/itambox-community/netbox-command-palette/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/itambox-community/netbox-command-palette/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/itambox-community/netbox-command-palette/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/itambox-community/netbox-command-palette/releases/tag/v0.1.0
