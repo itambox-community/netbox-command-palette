@@ -59,6 +59,8 @@ The repository includes a pytest suite covering query processing, result mapping
 
 ```bash
 python -m pip install -e ".[dev]"
+ruff format --check .    # formatting check
+ruff check .             # lint
 pytest -m "not boot"     # unit tests only (no Docker required)
 pytest -m boot           # NetBox plugin boot tests (Docker required)
 pytest                   # full suite
@@ -71,6 +73,21 @@ NETBOX_BOOT_VERSION=4.5 pytest -m boot
 ```
 
 Boot tests are skipped automatically when Docker is unavailable. The first full run pulls the NetBox images listed in the matrix.
+
+## Continuous integration
+
+Every pull request and every push to `main` runs the workflow in
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml):
+
+| Stage | What it verifies |
+| --- | --- |
+| Lint | `ruff format --check .` and `ruff check .` |
+| Build | Builds the sdist and wheel, then verifies the version, metadata, and packaged assets |
+| Test | Unit tests (`pytest -m "not boot"`) and the NetBox 4.1–4.7 plugin boot matrix (`pytest -m boot`) |
+
+The `lint`, `build`, `test (unit)`, and `test (4.1)` through `test (4.7)` checks
+are configured as required status checks for merges into `main` through the
+repository's `Protect main` ruleset.
 
 ## Usage
 

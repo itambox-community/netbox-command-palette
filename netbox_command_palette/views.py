@@ -13,6 +13,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import JsonResponse
 from django.urls import NoReverseMatch, reverse
 from django.views import View
+
 try:
     from netbox.navigation.menu import MENUS as _STATIC_MENUS
 except ImportError:  # NetBox >= 4.5
@@ -41,6 +42,7 @@ def _get_menus():
     if _STATIC_MENUS is not None:
         return _STATIC_MENUS
     from netbox.navigation.menu import get_menus
+
     return get_menus()
 
 
@@ -70,7 +72,9 @@ def _extract_mdi_icon(icon_class, fallback="mdi-chevron-right"):
 
 
 def _has_permissions(user, permissions, staff_only=False):
-    if staff_only and not (getattr(user, "is_staff", False) or getattr(user, "is_superuser", False)):
+    if staff_only and not (
+        getattr(user, "is_staff", False) or getattr(user, "is_superuser", False)
+    ):
         return False
     if not permissions:
         return True
@@ -102,23 +106,33 @@ def _build_menu_items(request, query):
 
     for menu in _get_menus():
         menu_label = str(getattr(menu, "label", "") or "")
-        menu_icon = _extract_mdi_icon(getattr(menu, "icon_class", ""), fallback="mdi-folder-outline")
+        menu_icon = _extract_mdi_icon(
+            getattr(menu, "icon_class", ""), fallback="mdi-folder-outline"
+        )
 
         for group in getattr(menu, "groups", ()) or ():
             group_label = str(getattr(group, "label", "") or "")
-            section_subtitle = f"{menu_label} \u203a {group_label}" if group_label and group_label != menu_label else menu_label
+            section_subtitle = (
+                f"{menu_label} \u203a {group_label}"
+                if group_label and group_label != menu_label
+                else menu_label
+            )
 
             for item in getattr(group, "items", ()) or ():
                 if getattr(item, "auth_required", False) and not user.is_authenticated:
                     continue
-                if not _has_permissions(user, getattr(item, "permissions", None), getattr(item, "staff_only", False)):
+                if not _has_permissions(
+                    user, getattr(item, "permissions", None), getattr(item, "staff_only", False)
+                ):
                     continue
 
                 link_text = str(getattr(item, "link_text", "") or "")
                 link_name = getattr(item, "link", None)
 
                 # Navigation entry
-                if len(nav_items) < nav_limit and _matches(query, link_text, menu_label, group_label):
+                if len(nav_items) < nav_limit and _matches(
+                    query, link_text, menu_label, group_label
+                ):
                     url = _safe_reverse(link_name)
                     if url:
                         nav_items.append(
@@ -136,14 +150,27 @@ def _build_menu_items(request, query):
                 for button in getattr(item, "buttons", ()) or ():
                     if len(action_items) >= action_limit:
                         break
-                    if not _has_permissions(user, getattr(button, "permissions", None), getattr(item, "staff_only", False)):
+                    if not _has_permissions(
+                        user,
+                        getattr(button, "permissions", None),
+                        getattr(item, "staff_only", False),
+                    ):
                         continue
                     btn_title = str(getattr(button, "title", "") or "")
                     action_title = f"{btn_title} {link_text}".strip()
                     # Only include "Add" buttons when query is empty to keep default list focused
                     if not query and btn_title.casefold() != "add":
                         continue
-                    if not _matches(query, action_title, btn_title, link_text, menu_label, group_label, "new", "create"):
+                    if not _matches(
+                        query,
+                        action_title,
+                        btn_title,
+                        link_text,
+                        menu_label,
+                        group_label,
+                        "new",
+                        "create",
+                    ):
                         continue
                     btn_link = getattr(button, "link", None)
                     btn_url = _safe_reverse(btn_link)
@@ -154,7 +181,9 @@ def _build_menu_items(request, query):
                             "id": f"action-{btn_link}",
                             "title": action_title,
                             "subtitle": section_subtitle,
-                            "icon": _extract_mdi_icon(getattr(button, "icon_class", ""), fallback="mdi-plus"),
+                            "icon": _extract_mdi_icon(
+                                getattr(button, "icon_class", ""), fallback="mdi-plus"
+                            ),
                             "url": btn_url,
                             "action": "navigate",
                         }

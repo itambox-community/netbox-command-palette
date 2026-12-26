@@ -30,7 +30,7 @@ class TestMatches:
     def test_empty_query_matches_everything(self):
         assert views._matches("", "Devices", "DCIM") is True
         assert views._matches("", None, "") is True
-        assert views._matches("", ) is True
+        assert views._matches("") is True
 
     def test_single_token_is_case_insensitive_substring(self):
         assert views._matches("DEV", "Devices", "DCIM") is True

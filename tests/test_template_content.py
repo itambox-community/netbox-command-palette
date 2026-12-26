@@ -20,9 +20,7 @@ def _render(user=None, *, authenticated=True, include_request=True):
 
 class TestCommandPaletteExtension:
     def test_registers_single_global_template_extension(self):
-        assert template_content.template_extensions == [
-            template_content.CommandPaletteExtension
-        ]
+        assert template_content.template_extensions == [template_content.CommandPaletteExtension]
         assert template_content.CommandPaletteExtension.models is None
 
     def test_renders_assets_and_config_attributes(self):
