@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Pytest test suite with unit coverage for query processing, result mapping, and navbar template injection, plus plugin boot tests against the NetBox 4.1–4.7 compatibility matrix.
 - Release process documentation in `RELEASING.md`, covering changelog maintenance, release-note preparation, and release policy (#4).
 - Reusable release notes template and a prepared draft for the next release under `docs/release-notes/` (#4).
 - Retroactive changelog entries for releases `0.1.0`, `0.1.1`, and `0.1.2` (#4).

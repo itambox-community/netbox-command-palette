@@ -25,6 +25,12 @@ classifiers = [
 ]
 dependencies = []
 
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "django>=5.1",
+]
+
 [project.urls]
 Homepage = "https://github.com/itambox-community/netbox-command-palette"
 Repository = "https://github.com/itambox-community/netbox-command-palette"
@@ -37,4 +43,11 @@ include = ["netbox_command_palette*"]
 netbox_command_palette = [
     "static/netbox_command_palette/*",
     "templates/netbox_command_palette/*",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "boot: installs and boots the plugin in NetBox Docker containers (requires Docker)",
 ]

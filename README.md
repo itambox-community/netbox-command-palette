@@ -53,6 +53,25 @@ Qualified on 2026-12-23 against the latest patch release of each current NetBox 
 
 NetBox 4.0 and earlier are not supported (`min_version = 4.1.0`). Newer 4.x minors remain supported on a best-effort basis until they are added to this matrix.
 
+## Running tests
+
+The repository includes a pytest suite covering query processing, result mapping, navbar template injection, and plugin loading. Development dependencies are declared in `pyproject.toml`:
+
+```bash
+python -m pip install -e ".[dev]"
+pytest -m "not boot"     # unit tests only (no Docker required)
+pytest -m boot           # NetBox plugin boot tests (Docker required)
+pytest                   # full suite
+```
+
+The boot tests (`tests/test_netbox_boot.py`) build the plugin wheel, install it into the official `netboxcommunity/netbox` image for every entry in the compatibility matrix above, and boot NetBox against local PostgreSQL 16 and Valkey 8 containers on a private Docker network. They verify plugin loading, migrations, `collectstatic`, the query API, and the navbar extension without contacting any external or production systems. To run a single matrix entry:
+
+```bash
+NETBOX_BOOT_VERSION=4.5 pytest -m boot
+```
+
+Boot tests are skipped automatically when Docker is unavailable. The first full run pulls the NetBox images listed in the matrix.
+
 ## Usage
 
 Press **`Ctrl+K`** (Linux/Windows) or **`Cmd+K`** (macOS) anywhere in NetBox, or click the search shortcut button in the top navigation bar.
